@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatIcon, SendIcon, XIcon, BotIcon } from './Icons';
-import { generateAIResponse } from '../services/geminiService';
+import { sendMessageToN8N } from '../services/n8nService';
 import { Message } from '../types';
 
 const ChatWidget: React.FC = () => {
@@ -49,14 +49,8 @@ const ChatWidget: React.FC = () => {
       textareaRef.current.style.height = '44px';
     }
 
-    // Format history for Gemini
-    const history = messages.map(m => ({
-      role: m.role === 'assistant' ? 'model' as const : 'user' as const,
-      parts: [{ text: m.content }]
-    }));
-    history.push({ role: 'user', parts: [{ text: inputValue }] });
-
-    const aiResponseText = await generateAIResponse(history);
+    // Send message to N8N workflow
+    const aiResponseText = await sendMessageToN8N(inputValue);
 
     const assistantMessage: Message = {
       id: (Date.now() + 1).toString(),

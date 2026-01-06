@@ -94,7 +94,7 @@ const ChatWidget: React.FC = () => {
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 bg-[#f8fafc] space-y-4">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 bg-[#f8fafc] space-y-4">
           {messages.map((msg) => (
             <div 
               key={msg.id} 
@@ -106,6 +106,7 @@ const ChatWidget: React.FC = () => {
                     ? 'bg-[#10b981] text-white rounded-br-none' 
                     : 'bg-white text-slate-700 rounded-bl-none border border-slate-100'
                 }`}
+                style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'pre-wrap' }}
               >
                 {msg.content}
                 <div className={`text-[10px] mt-1 opacity-60 ${msg.role === 'user' ? 'text-right' : 'text-left'}`}>
@@ -127,13 +128,20 @@ const ChatWidget: React.FC = () => {
         </div>
 
         {/* Input Area */}
-        <form onSubmit={handleSendMessage} className="p-4 bg-white border-t border-slate-100 flex gap-3">
-          <input 
-            type="text"
+        <form onSubmit={handleSendMessage} className="p-4 bg-white border-t border-slate-100 flex gap-3 items-end">
+          <textarea 
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage();
+              }
+            }}
             placeholder="Type your message..."
-            className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#10b981] focus:bg-white transition-all text-sm"
+            rows={1}
+            className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#10b981] focus:bg-white transition-all text-sm resize-none max-h-32 overflow-y-auto"
+            style={{ minHeight: '42px' }}
           />
           <button 
             type="submit"

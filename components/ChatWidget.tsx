@@ -1,8 +1,111 @@
 
 import React, { useState, useRef, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { ChatIcon, SendIcon, XIcon, BotIcon } from './Icons';
 import { sendMessageToN8N } from '../services/n8nService';
 import { Message } from '../types';
+
+// Custom Markdown components for beautiful rendering
+const MarkdownContent: React.FC<{ content: string; isUser: boolean }> = ({ content, isUser }) => {
+  // Convert literal \n to actual newlines for proper markdown parsing
+  const processedContent = content
+    .replace(/\\n/g, '\n')
+    .replace(/\*\*/g, '**'); // Ensure bold markers are correct
+  
+  return (
+    <ReactMarkdown
+      components={{
+        // Headings
+        h1: ({ children }) => (
+          <h1 className={`text-lg font-bold mb-3 pb-1 border-b ${isUser ? 'text-white border-white/30' : 'text-slate-800 border-slate-200'}`}>{children}</h1>
+        ),
+        h2: ({ children }) => (
+          <h2 className={`text-base font-bold mb-2 ${isUser ? 'text-white' : 'text-slate-800'}`}>{children}</h2>
+        ),
+        h3: ({ children }) => (
+          <h3 className={`text-sm font-bold mb-1.5 ${isUser ? 'text-white' : 'text-slate-700'}`}>{children}</h3>
+        ),
+        // Paragraphs
+        p: ({ children }) => (
+          <p className="mb-2.5 last:mb-0 leading-relaxed">{children}</p>
+        ),
+        // Bold & Italic
+        strong: ({ children }) => (
+          <strong className={`font-bold ${isUser ? 'text-white' : 'text-emerald-700'}`}>{children}</strong>
+        ),
+        em: ({ children }) => (
+          <em className="italic">{children}</em>
+        ),
+        // Lists - Improved styling
+        ul: ({ children }) => (
+          <ul className={`mb-3 space-y-1.5 ml-4 list-disc ${isUser ? 'marker:text-white/70' : 'marker:text-emerald-500'}`}>{children}</ul>
+        ),
+        ol: ({ children }) => (
+          <ol className={`mb-3 space-y-2 ml-4 list-decimal ${isUser ? 'marker:text-white/70' : 'marker:text-emerald-600 marker:font-bold'}`}>{children}</ol>
+        ),
+        li: ({ children }) => (
+          <li className="leading-relaxed pl-1">
+            {children}
+          </li>
+        ),
+        // Code
+        code: ({ className, children }) => {
+          const isInline = !className;
+          if (isInline) {
+            return (
+              <code className={`px-1.5 py-0.5 rounded text-xs font-mono ${
+                isUser 
+                  ? 'bg-white/20 text-white' 
+                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              }`}>
+                {children}
+              </code>
+            );
+          }
+          return (
+            <code className="block bg-slate-800 text-emerald-300 p-3 rounded-lg text-xs font-mono overflow-x-auto my-2">
+              {children}
+            </code>
+          );
+        },
+        pre: ({ children }) => (
+          <pre className="my-2 rounded-lg overflow-hidden">{children}</pre>
+        ),
+        // Blockquote
+        blockquote: ({ children }) => (
+          <blockquote className={`border-l-4 pl-3 my-3 py-1 ${
+            isUser 
+              ? 'border-white/50 bg-white/10 text-white/90' 
+              : 'border-emerald-400 bg-emerald-50/50 text-slate-600'
+          } rounded-r-lg`}>
+            {children}
+          </blockquote>
+        ),
+        // Links
+        a: ({ href, children }) => (
+          <a 
+            href={href} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className={`underline decoration-1 underline-offset-2 hover:no-underline transition-colors ${
+              isUser ? 'text-white' : 'text-emerald-600 hover:text-emerald-700'
+            }`}
+          >
+            {children}
+          </a>
+        ),
+        // Horizontal rule
+        hr: () => (
+          <hr className={`my-4 border-t ${
+            isUser ? 'border-white/30' : 'border-slate-200'
+          }`} />
+        ),
+      }}
+    >
+      {processedContent}
+    </ReactMarkdown>
+  );
+};
 
 const ChatWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -114,9 +217,9 @@ const ChatWidget: React.FC = () => {
                     ? 'bg-gradient-to-br from-[#10b981] to-[#059669] text-white rounded-br-md shadow-lg shadow-emerald-200/50' 
                     : 'bg-white text-slate-700 rounded-bl-md shadow-md border border-slate-100/80'
                 }`}
-                style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+                style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}
               >
-                {msg.content}
+                <MarkdownContent content={msg.content} isUser={msg.role === 'user'} />
                 <div className={`text-[10px] mt-1.5 ${msg.role === 'user' ? 'text-right text-white/70' : 'text-left text-slate-400'}`}>
                   {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>

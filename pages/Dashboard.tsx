@@ -1,14 +1,14 @@
 import React from 'react';
-import DashboardHeader from './DashboardHeader';
-import ProcessVisualization from './ProcessVisualization';
-import ChatWidget from './ChatWidget';
+import DashboardHeader from '../components/DashboardHeader';
+import ProcessVisualization from '../components/ProcessVisualization';
+import ChatWidget from '../components/ChatWidget';
 
-interface MainContentProps {
+interface DashboardProps {
   children?: React.ReactNode;
   showChatWidget?: boolean;
 }
 
-const MainContent: React.FC<MainContentProps> = ({ 
+const Dashboard: React.FC<DashboardProps> = ({ 
   children,
   showChatWidget = true 
 }) => {
@@ -29,4 +29,4 @@ const MainContent: React.FC<MainContentProps> = ({
   );
 };
 
-export default MainContent;
+export default Dashboard;

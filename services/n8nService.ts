@@ -1,3 +1,5 @@
+import { getUserDataCache } from '../utils/storage';
+
 const N8N_WEBHOOK_URL = "https://workflow.qualitybrain.tech/webhook/a889d2ae-2159-402f-b326-5f61e90f602e/chat";
 
 // Generate or retrieve session ID for the current user
@@ -22,6 +24,11 @@ export const sendMessageToN8N = async (chatInput: string): Promise<string> => {
   try {
     const sessionId = getSessionId();
     
+    // Get user data from cache
+    const userDataCache = getUserDataCache();
+    const username = userDataCache?.user?.username || '';
+    const user_id = userDataCache?.user?.user_id || '';
+    
     const response = await fetch(N8N_WEBHOOK_URL, {
       method: 'POST',
       headers: {
@@ -31,6 +38,8 @@ export const sendMessageToN8N = async (chatInput: string): Promise<string> => {
         sessionId,
         action: 'sendMessage',
         chatInput,
+        username,
+        user_id,
       }),
     });
 
@@ -41,7 +50,7 @@ export const sendMessageToN8N = async (chatInput: string): Promise<string> => {
     const data: N8NChatResponse = await response.json();
     
     // Handle different response formats from N8N
-    const aiResponse = data.output || data.message || data.response || data.text;
+    const aiResponse = data.output || data.response
     
     if (aiResponse) {
       return aiResponse;

@@ -3,9 +3,14 @@
  * API: https://wma-auth-uat.qualitybrain.tech
  */
 
-import { API_CONFIG, MESSAGES } from '../constants';
-import { decodeToken } from '../utils/jwt';
-import { saveAuthToken } from '../utils/storage';
+import { API_CONFIG, MESSAGES, DEFAULT_LANGUAGE } from '../constants';
+import { 
+  saveAccessToken, 
+  saveLanguage, 
+  saveUserDataCache,
+  getAccessToken,
+  UserData 
+} from '../utils/storage';
 
 export interface LoginCredentials {
   username: string;
@@ -25,11 +30,29 @@ export interface AuthResponse {
 }
 
 /**
+ * Fetch user data from /api/users/self
+ */
+const fetchUserSelf = async (token: string): Promise<UserData> => {
+  const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.USERS.SELF}`, {
+    method: 'GET',
+    headers: {
+      'Accept': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch user data');
+  }
+
+  return response.json();
+};
+
+/**
  * Login API call
- * POST /api/auth/login
- * Request: { username, password, org_name: "NKCH" }
- * Response 200: { access_token, token_type: "bearer" }
- * Response 401: { detail: "Incorrect username or password" }
+ * 1. POST /api/auth/login -> get access_token
+ * 2. GET /api/users/self -> get user data
+ * 3. Save to localStorage: access_token, language, user_data_cache
  */
 export const login = async (credentials: LoginCredentials) => {
   try {
@@ -41,6 +64,7 @@ export const login = async (credentials: LoginCredentials) => {
 
     console.log('Attempting login with:', { username: credentials.username, org_name: API_CONFIG.ORG_NAME });
 
+    // Step 1: Login to get token
     const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH.LOGIN}`, {
       method: 'POST',
       headers: {
@@ -66,23 +90,21 @@ export const login = async (credentials: LoginCredentials) => {
     // Handle success
     if (response.ok && data.access_token) {
       const token = data.access_token;
-      
-      // Decode token to get user data
-      const userData = decodeToken(token);
-      console.log('Decoded user data:', userData);
 
-      // Save only token to localStorage
-      saveAuthToken(token);
+      // Step 2: Fetch user data using token
+      console.log('Fetching user data...');
+      const userData = await fetchUserSelf(token);
+      console.log('User data:', userData);
+
+      // Step 3: Save to localStorage
+      saveAccessToken(token);
+      saveLanguage(DEFAULT_LANGUAGE);
+      saveUserDataCache(userData);
 
       return {
         success: true,
         message: MESSAGES.AUTH.LOGIN.SUCCESS,
-        user: {
-          username: credentials.username,
-          name: userData?.name || credentials.username,
-          role: userData?.role,
-          _id: userData?._id,
-        },
+        user: userData,
       };
     }
 

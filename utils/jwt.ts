@@ -3,7 +3,7 @@
  * จัดการ JWT token: decode, validate
  */
 
-import { STORAGE_KEYS } from '../constants';
+import { getAccessToken } from './storage';
 
 export interface JWTPayload {
   _id?: string;
@@ -51,41 +51,11 @@ export const isTokenExpired = (token: string): boolean => {
 };
 
 /**
- * ดึงข้อมูล token จาก localStorage และ decode
- */
-export const getTokenData = (): JWTPayload | null => {
-  const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
-  if (!token) return null;
-  
-  if (isTokenExpired(token)) {
-    console.warn('Token has expired');
-    return null;
-  }
-  
-  return decodeToken(token);
-};
-
-/**
  * ตรวจสอบว่ามี valid token หรือไม่
  */
 export const hasValidToken = (): boolean => {
-  const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+  const token = getAccessToken();
   if (!token) return false;
   
   return !isTokenExpired(token);
-};
-
-/**
- * ดึงข้อมูล user จาก token
- */
-export const getUserFromToken = () => {
-  const tokenData = getTokenData();
-  if (!tokenData) return null;
-  
-  return {
-    id: tokenData._id || tokenData.sub,
-    username: tokenData.username || tokenData.name,
-    name: tokenData.name,
-    role: tokenData.role,
-  };
 };

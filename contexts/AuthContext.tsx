@@ -4,15 +4,14 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { clearAuthToken } from '../utils/storage';
-import { hasValidToken, getUserFromToken } from '../utils/jwt';
+import { clearAllAuthData, getUserDataCache, UserData } from '../utils/storage';
+import { hasValidToken } from '../utils/jwt';
 
 export interface AuthContextType {
   isAuthenticated: boolean;
-  username: string | null;
-  displayName: string | null;
+  user: UserData | null;
   isLoading: boolean;
-  login: (username: string, displayName?: string) => void;
+  login: (userData: UserData) => void;
   logout: () => void;
 }
 
@@ -20,8 +19,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [username, setUsername] = useState<string | null>(null);
-  const [displayName, setDisplayName] = useState<string | null>(null);
+  const [user, setUser] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Check authentication status on mount
@@ -30,17 +28,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const hasToken = hasValidToken();
       
       if (hasToken) {
-        const userData = getUserFromToken();
+        const cache = getUserDataCache();
         
-        if (userData) {
+        if (cache?.user) {
           setIsAuthenticated(true);
-          setUsername(userData.username || null);
-          setDisplayName(userData.name || null);
+          setUser(cache.user);
         }
       } else {
         setIsAuthenticated(false);
-        setUsername(null);
-        setDisplayName(null);
+        setUser(null);
       }
       
       setIsLoading(false);
@@ -49,21 +45,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkAuth();
   }, []);
 
-  const login = (user: string, name?: string) => {
+  const login = (userData: UserData) => {
     setIsAuthenticated(true);
-    setUsername(user);
-    setDisplayName(name || null);
+    setUser(userData);
   };
 
   const logout = () => {
-    clearAuthToken();
+    clearAllAuthData();
     setIsAuthenticated(false);
-    setUsername(null);
-    setDisplayName(null);
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, username, displayName, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, user, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

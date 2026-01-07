@@ -6,7 +6,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 
 // Component ที่ใช้ AuthContext
 const AppContent: React.FC = () => {
-  const { isAuthenticated, isLoading, logout } = useAuth();
+  const { isAuthenticated, user, isLoading, logout } = useAuth();
   const [showMain, setShowMain] = useState(false);
 
   // แสดง loading ขณะตรวจสอบ auth
@@ -26,20 +26,18 @@ const AppContent: React.FC = () => {
     return <Login onLoginSuccess={() => setShowMain(true)} />;
   }
 
+  const handleLogout = () => {
+    logout();
+    setShowMain(false);
+  };
+
   // ถ้า login แล้ว แสดงหน้าหลัก
   return (
-    <Layout>
+    <Layout 
+      user={user ? { username: user.username, fullName: user.full_name, roles: user.roles } : null}
+      onLogout={handleLogout}
+    >
       <Dashboard />
-      {/* Logout Button */}
-      <button
-        onClick={() => {
-          logout();
-          setShowMain(false);
-        }}
-        className="fixed top-4 right-4 z-50 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg shadow-lg transition-colors text-sm font-medium"
-      >
-        ออกจากระบบ
-      </button>
     </Layout>
   );
 };

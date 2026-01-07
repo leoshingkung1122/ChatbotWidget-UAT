@@ -116,7 +116,7 @@ export function Login({ onLoginSuccess }: LoginProps) {
       const result = await loginService({ username, password });
       
       console.log('Login success:', result);
-      login(result.user.username, result.user.name);
+      login(result.user);
       
       setError('');
       setSuccessMessage(result.message);

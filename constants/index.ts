@@ -10,6 +10,9 @@ export const API_CONFIG = {
       LOGOUT: '/api/auth/logout',
       VERIFY_PASSWORD: '/api/auth/verify-password',
     },
+    USERS: {
+      SELF: '/api/users/self',
+    },
   },
   // Fixed org_name for NKCH
   ORG_NAME: 'NKCH',
@@ -18,8 +21,12 @@ export const API_CONFIG = {
 export const API_TIMEOUT = 30000; // 30 seconds
 
 export const STORAGE_KEYS = {
-  AUTH_TOKEN: 'token',
+  ACCESS_TOKEN: 'access_token',
+  LANGUAGE: 'language',
+  USER_DATA_CACHE: 'user_data_cache',
 } as const;
+
+export const DEFAULT_LANGUAGE = 'th';
 
 export const MESSAGES = {
   AUTH: {

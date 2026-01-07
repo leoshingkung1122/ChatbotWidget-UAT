@@ -6,9 +6,17 @@ interface NavItem {
   active: boolean;
 }
 
+interface UserInfo {
+  username: string;
+  fullName?: string;
+  roles?: string[];
+}
+
 interface SidebarProps {
   navItems?: NavItem[];
   onNavItemClick?: (item: NavItem, index: number) => void;
+  user?: UserInfo | null;
+  onLogout?: () => void;
 }
 
 const defaultNavItems: NavItem[] = [
@@ -23,8 +31,15 @@ const defaultNavItems: NavItem[] = [
 
 const Sidebar: React.FC<SidebarProps> = ({ 
   navItems = defaultNavItems, 
-  onNavItemClick 
+  onNavItemClick,
+  user,
+  onLogout
 }) => {
+  // แสดงชื่อ: full_name หรือ username
+  const displayName = user?.fullName || user?.username || 'Guest';
+  // แสดง role แรก
+  const displayRole = user?.roles?.[0] || 'User';
+
   return (
     <div className="w-72 bg-[#e0f2fe]/40 backdrop-blur-md border-r border-slate-200 flex flex-col p-6 z-10 shadow-lg">
       {/* Logo Section */}
@@ -55,14 +70,27 @@ const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* User Profile */}
-      <div className="mt-auto bg-white/60 p-4 rounded-3xl border border-white/40 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center overflow-hidden">
-          <img src="https://picsum.photos/seed/user/40" alt="Avatar" />
+      <div className="mt-auto bg-white/60 p-4 rounded-3xl border border-white/40">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center overflow-hidden">
+            <img src="https://picsum.photos/seed/user/40" alt="Avatar" />
+          </div>
+          <div className="flex-1 overflow-hidden">
+            <p className="text-xs font-bold text-slate-800 truncate">{displayName}</p>
+            <p className="text-[10px] text-slate-400 truncate">{displayRole}</p>
+          </div>
         </div>
-        <div className="flex-1 overflow-hidden">
-          <p className="text-xs font-bold text-slate-800 truncate">Sirapop Shin</p>
-          <p className="text-[10px] text-slate-400 truncate">Admin Dashboard</p>
-        </div>
+        {onLogout && (
+          <button
+            onClick={onLogout}
+            className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-medium transition-colors border border-red-200"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            ออกจากระบบ
+          </button>
+        )}
       </div>
     </div>
   );

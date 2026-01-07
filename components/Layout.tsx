@@ -1,0 +1,31 @@
+import React from 'react';
+import Sidebar from './Sidebar';
+
+interface LayoutProps {
+  children: React.ReactNode;
+  showSidebar?: boolean;
+  showTopBar?: boolean;
+}
+
+const Layout: React.FC<LayoutProps> = ({ 
+  children, 
+  showSidebar = true,
+  showTopBar = true 
+}) => {
+  return (
+    <div className="relative min-h-screen bg-[#f1f5f9] overflow-hidden flex font-sans">
+      {/* Sidebar */}
+      {showSidebar && <Sidebar />}
+
+      {/* Main Content Area */}
+      {children}
+
+      {/* Top decoration bar */}
+      {showTopBar && (
+        <div className="fixed top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-sky-500 to-emerald-500 z-50"></div>
+      )}
+    </div>
+  );
+};
+
+export default Layout;

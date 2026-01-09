@@ -1,4 +1,4 @@
-import { getUserDataCache } from '../utils/storage';
+import { getUserDataCache, getAccessToken } from '../utils/storage';
 
 const N8N_WEBHOOK_URL = "https://workflow.qualitybrain.tech/webhook/a889d2ae-2159-402f-b326-5f61e90f602e/chat";
 
@@ -29,17 +29,28 @@ export const sendMessageToN8N = async (chatInput: string): Promise<string> => {
     const username = userDataCache?.user?.username || '';
     const user_id = userDataCache?.user?.user_id || '';
     
+    // Get access token
+    const accessToken = getAccessToken();
+    
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    
+    // Add authorization header if token exists
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`;
+    }
+    
     const response = await fetch(N8N_WEBHOOK_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify({
         sessionId,
         action: 'sendMessage',
         chatInput,
         username,
         user_id,
+        token: accessToken || '',
       }),
     });
 

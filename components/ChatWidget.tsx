@@ -167,17 +167,17 @@ const ChatWidget: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
-      {/* Chat Window */}
-      <div 
-        className={`mb-3 sm:mb-4 w-[calc(100vw-2rem)] sm:w-[400px] md:w-[420px] h-[calc(100vh-120px)] sm:h-[600px] md:h-[650px] max-h-[700px] bg-white rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300 ease-in-out transform origin-bottom-right ${
-          isOpen ? 'scale-100 opacity-100 translate-y-0' : 'scale-75 opacity-0 translate-y-10 pointer-events-none'
-        }`}
-        style={{ 
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05)',
-          maxWidth: 'calc(100vw - 2rem)'
-        }}
-      >
+    <>
+      {/* Chat Window - แยกออกมาเป็น fixed element ต่างหาก */}
+      {isOpen && (
+        <div className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] md:w-[420px] h-[calc(100vh-120px)] sm:h-[600px] md:h-[650px] max-h-[700px]">
+          <div 
+            className="w-full h-full bg-white rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+            style={{ 
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05)',
+              maxWidth: 'calc(100vw - 2rem)'
+            }}
+          >
         {/* Header */}
         <div className="bg-gradient-to-br from-[#10b981] via-[#059669] to-[#047857] p-4 sm:p-5 flex items-center justify-between shadow-lg relative overflow-hidden">
           {/* Decorative circles */}
@@ -314,12 +314,14 @@ const ChatWidget: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
+          </div>
+        </div>
+      )}
 
-      {/* Floating Button */}
+      {/* Floating Button - เป็น fixed element แยกต่างหาก */}
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center transition-all duration-300 transform active:scale-90 ${
+        className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center transition-all duration-300 transform active:scale-90 ${
           isOpen 
             ? 'bg-slate-800 text-white rotate-90 shadow-xl' 
             : 'bg-gradient-to-br from-[#10b981] to-[#059669] text-white animate-custom-pulse shadow-2xl shadow-emerald-300/50 hover:shadow-emerald-400/60 hover:scale-105'
@@ -330,7 +332,7 @@ const ChatWidget: React.FC = () => {
       >
         {isOpen ? <XIcon className="w-7 h-7 sm:w-8 sm:h-8" /> : <ChatIcon className="w-7 h-7 sm:w-8 sm:h-8" />}
       </button>
-    </div>
+    </>
   );
 };
 

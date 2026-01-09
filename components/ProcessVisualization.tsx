@@ -107,60 +107,72 @@ const ProcessVisualization: React.FC = () => {
 
   return (
     <>
-      <div className="flex-1 flex items-center justify-center p-4">
-        <div className="relative w-full max-w-4xl bg-gradient-to-br from-white to-slate-50 rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+      <div className="flex-1 flex items-center justify-center p-2 sm:p-4 overflow-x-hidden">
+        <div className="w-full max-w-4xl bg-gradient-to-br from-white to-slate-50 rounded-2xl sm:rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
           {/* Header */}
-          <div className="bg-white px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-amber-100 rounded-xl flex items-center justify-center">
-                <span className="text-2xl">🏭</span>
+          <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-100">
+            {/* Title Row */}
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <span className="text-xl sm:text-2xl">🏭</span>
               </div>
-              <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-800">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm sm:text-lg font-bold text-slate-800 truncate">
                   {equipmentData.thai_name} : {equipmentData.name}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500">{equipmentData.location_name}</p>
+                <p className="text-xs sm:text-sm text-slate-500 truncate">{equipmentData.location_name}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
+            
+            {/* Action Buttons - Grid layout for responsive */}
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
               {/* Device Dropdown */}
-              <div className="relative">
-                <select
-                  value={selectedDevice?.name || ''}
-                  onChange={(e) => handleDeviceChange(e.target.value)}
-                  className="appearance-none bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-4 sm:px-5 py-2.5 pr-10 rounded-full text-sm sm:text-base font-bold transition-all cursor-pointer border-2 border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 shadow-sm min-w-[140px]"
-                >
-                  {devices.map((device) => (
-                    <option key={device.name} value={device.name}>
-                      {device.name.toUpperCase()}
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-emerald-600">
-                  <ChevronDownIcon />
-                </div>
-              </div>
+              <select
+                value={selectedDevice?.name || ''}
+                onChange={(e) => handleDeviceChange(e.target.value)}
+                className="col-span-2 sm:col-span-1 appearance-none bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 sm:px-4 py-3 sm:py-2.5 rounded-xl sm:rounded-full text-sm font-bold transition-colors cursor-pointer border-2 border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 shadow-sm w-full sm:w-auto sm:min-w-[120px]"
+                style={{
+                  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23059669' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")`,
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: 'right 0.75rem center',
+                  backgroundSize: '1.25rem'
+                }}
+              >
+                {devices.map((device) => (
+                  <option key={device.name} value={device.name}>
+                    {device.name.toUpperCase()}
+                  </option>
+                ))}
+              </select>
 
               {/* Chat Button */}
               <button
+                type="button"
                 onClick={() => setIsChatOpen(true)}
-                className="px-3 sm:px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-full text-xs sm:text-sm font-medium transition-all hover:scale-105 active:scale-95 flex items-center gap-2 border border-emerald-200"
-                title="เปิดแชท AI"
+                className="flex items-center justify-center gap-2 px-3 py-3 sm:py-2.5 bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-600 rounded-xl sm:rounded-full text-sm font-medium transition-colors border border-emerald-200 w-full sm:w-auto"
               >
-                <ChatBubbleIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                <ChatBubbleIcon className="w-5 h-5 flex-shrink-0" />
                 <span>แชท AI</span>
               </button>
               
-              {/* Status Buttons */}
-              <button className={`px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
-                equipmentData.status === 'online' 
-                  ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200' 
-                  : 'bg-slate-200 text-slate-600'
-              }`}>
+              {/* Power Button */}
+              <button 
+                type="button"
+                className={`flex items-center justify-center gap-2 px-3 py-3 sm:py-2.5 rounded-xl sm:rounded-full text-sm font-medium transition-colors w-full sm:w-auto ${
+                  equipmentData.status === 'online' 
+                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200' 
+                    : 'bg-slate-200 text-slate-600'
+                }`}
+              >
                 <PowerIcon />
                 <span>เปิดใช้งาน</span>
               </button>
-              <button className="px-3 sm:px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 hover:bg-amber-200 transition-all">
+              
+              {/* Maintenance Button */}
+              <button 
+                type="button"
+                className="col-span-2 sm:col-span-1 flex items-center justify-center gap-2 px-3 py-3 sm:py-2.5 bg-amber-100 hover:bg-amber-200 active:bg-amber-300 text-amber-700 rounded-xl sm:rounded-full text-sm font-medium transition-colors w-full sm:w-auto"
+              >
                 <ToolIcon />
                 <span>ซ่อมบำรุง</span>
               </button>

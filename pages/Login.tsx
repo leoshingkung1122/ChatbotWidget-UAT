@@ -6,7 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { login as loginService } from '../services/authService';
 import { validateUsername as validateUsernameUtil, validatePassword as validatePasswordUtil } from '../utils/validation';
-import { MESSAGES, ORGANIZATIONS } from '../constants';
+import { MESSAGES, ORGANIZATIONS, type OrganizationValue } from '../constants';
 
 // Icons (inline SVG components)
 const DropletIcon = () => (
@@ -54,7 +54,7 @@ interface LoginProps {
 export function Login({ onLoginSuccess }: LoginProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [orgName, setOrgName] = useState(ORGANIZATIONS[0].value);
+  const [orgName, setOrgName] = useState<OrganizationValue>(ORGANIZATIONS[0].value);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [usernameError, setUsernameError] = useState('');
@@ -360,7 +360,7 @@ export function Login({ onLoginSuccess }: LoginProps) {
                 <select
                   id="organization"
                   value={orgName}
-                  onChange={(e) => setOrgName(e.target.value)}
+                  onChange={(e) => setOrgName(e.target.value as OrganizationValue)}
                   disabled={isLoading}
                   className="w-full pl-12 pr-10 h-12 bg-[#F7FAFC] rounded-xl text-[#2C5282] transition-colors border border-[#E2E8F0] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 outline-none appearance-none cursor-pointer"
                 >

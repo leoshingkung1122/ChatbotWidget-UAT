@@ -11,7 +11,13 @@ export interface JWTPayload {
   email?: string;
   name?: string;
   username?: string;
+  full_name?: string;
   role?: string;
+  roles?: string[];
+  permissions?: string[];
+  user_id?: string;
+  org_id?: string;
+  org_name?: string;
   iat?: number;
   exp?: number;
 }
@@ -58,4 +64,36 @@ export const hasValidToken = (): boolean => {
   if (!token) return false;
   
   return !isTokenExpired(token);
+};
+
+/**
+ * ดึง org_name จาก token
+ */
+export const getOrgNameFromToken = (): string | null => {
+  const token = getAccessToken();
+  if (!token) return null;
+  
+  const decoded = decodeToken(token);
+  return decoded?.org_name || null;
+};
+
+/**
+ * ดึง username จาก token
+ */
+export const getUsernameFromToken = (): string | null => {
+  const token = getAccessToken();
+  if (!token) return null;
+  
+  const decoded = decodeToken(token);
+  return decoded?.username || null;
+};
+
+/**
+ * ดึง payload ทั้งหมดจาก token ใน storage
+ */
+export const getTokenPayload = (): JWTPayload | null => {
+  const token = getAccessToken();
+  if (!token) return null;
+  
+  return decodeToken(token);
 };

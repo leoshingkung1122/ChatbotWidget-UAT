@@ -1,4 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { getOrgNameFromToken } from '../utils/jwt';
+
+// Organization display names mapping
+const ORG_DISPLAY_NAMES: Record<string, string> = {
+  'nkch': 'สถานี NKCH',
+  'bangpla': 'สถานี Bang Pla',
+  'banbueng': 'สถานี Ban Bueng',
+  'raiking': 'สถานี Rai King',
+  'phrae': 'สถานี Phrae',
+};
 
 interface DashboardHeaderProps {
   title?: string;
@@ -11,6 +21,13 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   subtitle = 'Real-time wastewater treatment monitoring',
   systemStatus = 'optimal'
 }) => {
+  const [orgName, setOrgName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const org = getOrgNameFromToken();
+    setOrgName(org);
+  }, []);
+
   const statusConfig = {
     optimal: {
       color: 'bg-emerald-500',
@@ -27,12 +44,20 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   };
 
   const status = statusConfig[systemStatus];
+  const displayOrgName = orgName ? (ORG_DISPLAY_NAMES[orgName.toLowerCase()] || orgName) : null;
 
   return (
-    <header className="flex justify-between items-center mb-8">
+    <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
       <div>
-        <h2 className="text-2xl font-bold text-slate-800">{title}</h2>
-        <p className="text-slate-500 text-sm">{subtitle}</p>
+        <div className="flex items-center gap-3 flex-wrap">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-800">{title}</h2>
+          {displayOrgName && (
+            <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs sm:text-sm font-semibold">
+              📍 {displayOrgName}
+            </span>
+          )}
+        </div>
+        <p className="text-slate-500 text-sm mt-1">{subtitle}</p>
       </div>
       <div className="flex gap-4">
         <div className="bg-white px-4 py-2 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-2">

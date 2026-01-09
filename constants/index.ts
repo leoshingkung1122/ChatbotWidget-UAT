@@ -2,6 +2,17 @@
  * Constants for ChatBotWidget
  */
 
+// Organization list for dropdown
+export const ORGANIZATIONS = [
+  { value: 'nkch', label: 'NKCH' },
+  { value: 'bangpla', label: 'Bang Pla' },
+  { value: 'banbueng', label: 'Ban Bueng' },
+  { value: 'raiking', label: 'Rai King' },
+  { value: 'phrae', label: 'Phrae' },
+] as const;
+
+export type OrganizationValue = typeof ORGANIZATIONS[number]['value'];
+
 export const API_CONFIG = {
   BASE_URL: 'https://wma-auth-uat.qualitybrain.tech',
   ENDPOINTS: {

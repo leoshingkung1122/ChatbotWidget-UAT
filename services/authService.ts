@@ -15,6 +15,7 @@ import {
 export interface LoginCredentials {
   username: string;
   password: string;
+  org_name: string;
 }
 
 export interface LoginRequest {
@@ -59,10 +60,10 @@ export const login = async (credentials: LoginCredentials) => {
     const requestBody: LoginRequest = {
       username: credentials.username,
       password: credentials.password,
-      org_name: API_CONFIG.ORG_NAME,
+      org_name: credentials.org_name,
     };
 
-    console.log('Attempting login with:', { username: credentials.username, org_name: API_CONFIG.ORG_NAME });
+    console.log('Attempting login with:', { username: credentials.username, org_name: credentials.org_name });
 
     // Step 1: Login to get token
     const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH.LOGIN}`, {

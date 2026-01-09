@@ -6,7 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { login as loginService } from '../services/authService';
 import { validateUsername as validateUsernameUtil, validatePassword as validatePasswordUtil } from '../utils/validation';
-import { MESSAGES } from '../constants';
+import { MESSAGES, ORGANIZATIONS } from '../constants';
 
 // Icons (inline SVG components)
 const DropletIcon = () => (
@@ -35,6 +35,18 @@ const AlertCircleIcon = () => (
   </svg>
 );
 
+const BuildingIcon = () => (
+  <svg className="h-5 w-5 text-[#A0AEC0]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+  </svg>
+);
+
+const ChevronDownIcon = () => (
+  <svg className="h-5 w-5 text-[#A0AEC0]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+  </svg>
+);
+
 interface LoginProps {
   onLoginSuccess: () => void;
 }
@@ -42,6 +54,7 @@ interface LoginProps {
 export function Login({ onLoginSuccess }: LoginProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [orgName, setOrgName] = useState(ORGANIZATIONS[0].value);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [usernameError, setUsernameError] = useState('');
@@ -112,8 +125,8 @@ export function Login({ onLoginSuccess }: LoginProps) {
     setIsLoading(true);
 
     try {
-      console.log('Attempting login with:', { username });
-      const result = await loginService({ username, password });
+      console.log('Attempting login with:', { username, orgName });
+      const result = await loginService({ username, password, org_name: orgName });
       
       console.log('Login success:', result);
       login(result.user);
@@ -334,6 +347,33 @@ export function Login({ onLoginSuccess }: LoginProps) {
                   <span>{passwordError}</span>
                 </div>
               )}
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="organization" className="text-sm font-semibold text-[#2C5282]">
+                Organization
+              </label>
+              <div className="relative">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <BuildingIcon />
+                </div>
+                <select
+                  id="organization"
+                  value={orgName}
+                  onChange={(e) => setOrgName(e.target.value)}
+                  disabled={isLoading}
+                  className="w-full pl-12 pr-10 h-12 bg-[#F7FAFC] rounded-xl text-[#2C5282] transition-colors border border-[#E2E8F0] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 outline-none appearance-none cursor-pointer"
+                >
+                  {ORGANIZATIONS.map((org) => (
+                    <option key={org.value} value={org.value}>
+                      {org.label}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <ChevronDownIcon />
+                </div>
+              </div>
             </div>
 
             <button

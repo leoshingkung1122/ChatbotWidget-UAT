@@ -175,9 +175,9 @@ const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose }) => {
         onClick={onClose}
       />
       
-      {/* Modal Container */}
+      {/* Modal Container - Large size from start */}
       <div 
-        className="relative w-full h-full sm:h-auto sm:max-h-[90vh] max-w-4xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fadeIn"
+        className="relative w-full h-[85vh] sm:h-[80vh] md:h-[85vh] max-w-5xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fadeIn"
         style={{ 
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4)',
         }}
@@ -210,8 +210,8 @@ const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose }) => {
           </button>
         </div>
 
-        {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 md:p-8 bg-gradient-to-b from-slate-50 to-white space-y-4 sm:space-y-5 min-h-0" style={{ maxHeight: 'calc(100vh - 280px)' }}>
+        {/* Messages Area - Large and spacious */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 md:p-8 lg:p-10 bg-gradient-to-b from-slate-50 to-white space-y-4 sm:space-y-5 min-h-0">
           {messages.map((msg) => (
             <div 
               key={msg.id} 

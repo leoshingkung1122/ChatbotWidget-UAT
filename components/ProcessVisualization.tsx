@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ChatModal from './ChatModal';
+import { getOrgNameFromToken } from '../utils/jwt';
+import { getDevicesForStation, DeviceItem } from '../constants/devices';
 
 // Icons
 const WifiIcon = ({ active }: { active?: boolean }) => (
@@ -39,9 +41,16 @@ const ChatBubbleIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
+const ChevronDownIcon = () => (
+  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+  </svg>
+);
+
 interface EquipmentData {
   name: string;
-  type: string;
+  thai_name: string;
+  location_name: string;
   status: 'online' | 'offline' | 'maintenance';
   controlMode: 'remote' | 'local';
   operationMode: 'auto' | 'manual';
@@ -52,27 +61,49 @@ interface EquipmentData {
   signalStatus: 'normal' | 'warning' | 'error';
 }
 
-interface ProcessVisualizationProps {
-  equipmentData?: EquipmentData;
-}
-
-const defaultEquipmentData: EquipmentData = {
-  name: 'เครื่องเติมอากาศ : EJ-8',
-  type: 'ถังเติมอากาศ',
-  status: 'online',
-  controlMode: 'remote',
-  operationMode: 'auto',
-  runtime: {
-    minutes: 44,
-    hours: 601,
-  },
-  signalStatus: 'normal',
-};
-
-const ProcessVisualization: React.FC<ProcessVisualizationProps> = ({
-  equipmentData = defaultEquipmentData,
-}) => {
+const ProcessVisualization: React.FC = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [devices, setDevices] = useState<DeviceItem[]>([]);
+  const [selectedDevice, setSelectedDevice] = useState<DeviceItem | null>(null);
+  const [equipmentData, setEquipmentData] = useState<EquipmentData>({
+    name: '',
+    thai_name: '',
+    location_name: '',
+    status: 'online',
+    controlMode: 'remote',
+    operationMode: 'auto',
+    runtime: { minutes: 44, hours: 601 },
+    signalStatus: 'normal',
+  });
+
+  useEffect(() => {
+    const orgName = getOrgNameFromToken();
+    if (orgName) {
+      const stationDevices = getDevicesForStation(orgName);
+      setDevices(stationDevices);
+      if (stationDevices.length > 0) {
+        setSelectedDevice(stationDevices[0]);
+        updateEquipmentFromDevice(stationDevices[0]);
+      }
+    }
+  }, []);
+
+  const updateEquipmentFromDevice = (device: DeviceItem) => {
+    setEquipmentData(prev => ({
+      ...prev,
+      name: device.name.toUpperCase(),
+      thai_name: device.thai_name,
+      location_name: device.location_name,
+    }));
+  };
+
+  const handleDeviceChange = (deviceName: string) => {
+    const device = devices.find(d => d.name === deviceName);
+    if (device) {
+      setSelectedDevice(device);
+      updateEquipmentFromDevice(device);
+    }
+  };
 
   return (
     <>
@@ -85,11 +116,31 @@ const ProcessVisualization: React.FC<ProcessVisualizationProps> = ({
                 <span className="text-2xl">🏭</span>
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-800">{equipmentData.name}</h2>
-                <p className="text-xs sm:text-sm text-slate-500">{equipmentData.type}</p>
+                <h2 className="text-base sm:text-lg font-bold text-slate-800">
+                  {equipmentData.thai_name} : {equipmentData.name}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500">{equipmentData.location_name}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
+              {/* Device Dropdown */}
+              <div className="relative">
+                <select
+                  value={selectedDevice?.name || ''}
+                  onChange={(e) => handleDeviceChange(e.target.value)}
+                  className="appearance-none bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-4 sm:px-5 py-2.5 pr-10 rounded-full text-sm sm:text-base font-bold transition-all cursor-pointer border-2 border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 shadow-sm min-w-[140px]"
+                >
+                  {devices.map((device) => (
+                    <option key={device.name} value={device.name}>
+                      {device.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-emerald-600">
+                  <ChevronDownIcon />
+                </div>
+              </div>
+
               {/* Chat Button */}
               <button
                 onClick={() => setIsChatOpen(true)}
@@ -251,7 +302,11 @@ const ProcessVisualization: React.FC<ProcessVisualizationProps> = ({
       </div>
       
       {/* Chat Modal */}
-      <ChatModal isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+      <ChatModal 
+        isOpen={isChatOpen} 
+        onClose={() => setIsChatOpen(false)} 
+        selectedDevice={selectedDevice}
+      />
     </>
   );
 };

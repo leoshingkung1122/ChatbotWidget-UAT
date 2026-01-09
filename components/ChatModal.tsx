@@ -96,14 +96,26 @@ const MarkdownContent: React.FC<{ content: string; isUser: boolean }> = ({ conte
 interface ChatModalProps {
   isOpen: boolean;
   onClose: () => void;
+  selectedDevice?: {
+    name: string;
+    thai_name: string;
+    location_name: string;
+  } | null;
 }
 
-const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose }) => {
+const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, selectedDevice }) => {
+  const getWelcomeMessage = () => {
+    if (selectedDevice) {
+      return `สวัสดีครับ! ผมคือ **${selectedDevice.name.toUpperCase()} AI** ผู้ช่วยอัจฉริยะประจำ${selectedDevice.thai_name} ตำแหน่ง ${selectedDevice.location_name}\n\nผมพร้อมให้ข้อมูล วิเคราะห์สถานะ และช่วยแก้ไขปัญหาต่างๆ ของอุปกรณ์นี้ครับ มีอะไรให้ช่วยเหลือไหมครับ?`;
+    }
+    return 'สวัสดีครับ! ผมคือ Quality Brain AI ผู้ช่วยอัจฉริยะสำหรับระบบจัดการน้ำเสีย มีอะไรให้ช่วยเหลือครับ?';
+  };
+
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 'welcome',
       role: 'assistant',
-      content: 'สวัสดีครับ! ผมคือ Quality Brain AI ผู้ช่วยอัจฉริยะสำหรับระบบจัดการน้ำเสีย มีอะไรให้ช่วยเหลือครับ?',
+      content: getWelcomeMessage(),
       timestamp: new Date(),
     }
   ]);
@@ -121,6 +133,20 @@ const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose }) => {
       scrollToBottom();
     }
   }, [messages, isOpen]);
+
+  // Reset messages when device changes or modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setMessages([
+        {
+          id: 'welcome',
+          role: 'assistant',
+          content: getWelcomeMessage(),
+          timestamp: new Date(),
+        }
+      ]);
+    }
+  }, [isOpen, selectedDevice]);
 
   useEffect(() => {
     if (isOpen) {
@@ -194,10 +220,18 @@ const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose }) => {
               <BotIcon className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
             </div>
             <div>
-              <h3 className="text-white font-bold text-lg sm:text-2xl leading-tight drop-shadow-sm">Quality Brain AI</h3>
+              <h3 className="text-white font-bold text-lg sm:text-2xl leading-tight drop-shadow-sm">
+                {selectedDevice ? `${selectedDevice.name.toUpperCase()} AI` : 'Quality Brain AI'}
+              </h3>
               <div className="flex items-center gap-2 mt-1">
                 <span className="w-2.5 h-2.5 bg-green-300 rounded-full animate-pulse shadow-sm shadow-green-400" />
-                <span className="text-emerald-100 text-xs sm:text-sm font-medium">ออนไลน์ พร้อมให้บริการ</span>
+                {selectedDevice ? (
+                  <span className="text-emerald-100 text-xs sm:text-sm font-medium">
+                    {selectedDevice.thai_name} • {selectedDevice.location_name}
+                  </span>
+                ) : (
+                  <span className="text-emerald-100 text-xs sm:text-sm font-medium">ออนไลน์ พร้อมให้บริการ</span>
+                )}
               </div>
             </div>
           </div>

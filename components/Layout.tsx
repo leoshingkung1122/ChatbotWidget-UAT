@@ -14,6 +14,7 @@ interface LayoutProps {
   user?: UserInfo | null;
   onLogout?: () => void;
   onOpenUploadModal?: () => void;
+  onOpenEmbeddedFilesModal?: () => void;
 }
 
 const Layout: React.FC<LayoutProps> = ({ 
@@ -22,12 +23,13 @@ const Layout: React.FC<LayoutProps> = ({
   showTopBar = true,
   user,
   onLogout,
-  onOpenUploadModal
+  onOpenUploadModal,
+  onOpenEmbeddedFilesModal
 }) => {
   return (
     <div className="relative min-h-screen bg-[#f1f5f9] overflow-hidden flex font-sans">
       {/* Sidebar */}
-      {showSidebar && <Sidebar user={user} onLogout={onLogout} onOpenUploadModal={onOpenUploadModal} />}
+      {showSidebar && <Sidebar user={user} onLogout={onLogout} onOpenUploadModal={onOpenUploadModal} onOpenEmbeddedFilesModal={onOpenEmbeddedFilesModal} />}
 
       {/* Main Content Area */}
       {children}

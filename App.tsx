@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import FileUploadModal from './components/FileUploadModal';
+import EmbeddedFilesModal from './components/EmbeddedFilesModal';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
 // Component ที่ใช้ AuthContext
@@ -10,6 +11,7 @@ const AppContent: React.FC = () => {
   const { isAuthenticated, user, isLoading, logout } = useAuth();
   const [showMain, setShowMain] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isEmbeddedFilesModalOpen, setIsEmbeddedFilesModalOpen] = useState(false);
 
   // แสดง loading ขณะตรวจสอบ auth
   if (isLoading) {
@@ -40,12 +42,17 @@ const AppContent: React.FC = () => {
         user={user ? { username: user.username, fullName: user.full_name, roles: user.roles } : null}
         onLogout={handleLogout}
         onOpenUploadModal={() => setIsUploadModalOpen(true)}
+        onOpenEmbeddedFilesModal={() => setIsEmbeddedFilesModalOpen(true)}
       >
         <Dashboard />
       </Layout>
       <FileUploadModal 
         isOpen={isUploadModalOpen} 
         onClose={() => setIsUploadModalOpen(false)} 
+      />
+      <EmbeddedFilesModal 
+        isOpen={isEmbeddedFilesModalOpen} 
+        onClose={() => setIsEmbeddedFilesModalOpen(false)} 
       />
     </>
   );

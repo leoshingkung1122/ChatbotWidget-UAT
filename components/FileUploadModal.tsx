@@ -125,6 +125,12 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({ isOpen, onClose }) =>
     formData.append('user_id', userDataCache?.user?.user_id || '');
     formData.append('user_name', userDataCache?.user?.username || '');
     formData.append('token', token || '');
+    
+    // Add filename for metadata tracking
+    formData.append('filename', uploadedFile.file.name);
+    formData.append('file_type', getFileExtension(uploadedFile.file.name));
+    formData.append('file_size', uploadedFile.file.size.toString());
+    formData.append('uploaded_at', new Date().toISOString());
 
     try {
       setFiles(prev => prev.map(f => 

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { SendIcon, XIcon, BotIcon } from './Icons';
-import { sendMessageToN8N } from '../services/n8nService';
+import { sendMessageToDeviceChat } from '../services/deviceChatService';
 import { Message } from '../types';
 
 // Custom Markdown components for beautiful rendering
@@ -178,7 +178,9 @@ const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, selectedDevice }
       textareaRef.current.style.height = '52px';
     }
 
-    const aiResponseText = await sendMessageToN8N(inputValue);
+    // Use device-specific chat API with device_id
+    const deviceId = selectedDevice?.name || 'unknown';
+    const aiResponseText = await sendMessageToDeviceChat(inputValue, deviceId);
 
     const assistantMessage: Message = {
       id: (Date.now() + 1).toString(),

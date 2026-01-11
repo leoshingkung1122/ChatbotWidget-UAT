@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
+import FileUploadModal from './components/FileUploadModal';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
 // Component ที่ใช้ AuthContext
 const AppContent: React.FC = () => {
   const { isAuthenticated, user, isLoading, logout } = useAuth();
   const [showMain, setShowMain] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   // แสดง loading ขณะตรวจสอบ auth
   if (isLoading) {
@@ -33,12 +35,19 @@ const AppContent: React.FC = () => {
 
   // ถ้า login แล้ว แสดงหน้าหลัก
   return (
-    <Layout 
-      user={user ? { username: user.username, fullName: user.full_name, roles: user.roles } : null}
-      onLogout={handleLogout}
-    >
-      <Dashboard />
-    </Layout>
+    <>
+      <Layout 
+        user={user ? { username: user.username, fullName: user.full_name, roles: user.roles } : null}
+        onLogout={handleLogout}
+        onOpenUploadModal={() => setIsUploadModalOpen(true)}
+      >
+        <Dashboard />
+      </Layout>
+      <FileUploadModal 
+        isOpen={isUploadModalOpen} 
+        onClose={() => setIsUploadModalOpen(false)} 
+      />
+    </>
   );
 };
 

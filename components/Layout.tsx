@@ -13,6 +13,7 @@ interface LayoutProps {
   showTopBar?: boolean;
   user?: UserInfo | null;
   onLogout?: () => void;
+  onOpenUploadModal?: () => void;
 }
 
 const Layout: React.FC<LayoutProps> = ({ 
@@ -20,12 +21,13 @@ const Layout: React.FC<LayoutProps> = ({
   showSidebar = true,
   showTopBar = true,
   user,
-  onLogout
+  onLogout,
+  onOpenUploadModal
 }) => {
   return (
     <div className="relative min-h-screen bg-[#f1f5f9] overflow-hidden flex font-sans">
       {/* Sidebar */}
-      {showSidebar && <Sidebar user={user} onLogout={onLogout} />}
+      {showSidebar && <Sidebar user={user} onLogout={onLogout} onOpenUploadModal={onOpenUploadModal} />}
 
       {/* Main Content Area */}
       {children}

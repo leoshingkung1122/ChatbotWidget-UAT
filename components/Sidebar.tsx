@@ -17,6 +17,7 @@ interface SidebarProps {
   onNavItemClick?: (item: NavItem, index: number) => void;
   user?: UserInfo | null;
   onLogout?: () => void;
+  onOpenUploadModal?: () => void;
 }
 
 const defaultNavItems: NavItem[] = [
@@ -33,7 +34,8 @@ const Sidebar: React.FC<SidebarProps> = ({
   navItems = defaultNavItems, 
   onNavItemClick,
   user,
-  onLogout
+  onLogout,
+  onOpenUploadModal
 }) => {
   // แสดงชื่อ: full_name หรือ username
   const displayName = user?.fullName || user?.username || 'Guest';
@@ -67,6 +69,17 @@ const Sidebar: React.FC<SidebarProps> = ({
             {item.label}
           </button>
         ))}
+        
+        {/* Upload File for Embedding Menu */}
+        {onOpenUploadModal && (
+          <button 
+            onClick={onOpenUploadModal}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-slate-600 hover:bg-gradient-to-r hover:from-violet-500 hover:to-purple-600 hover:text-white group"
+          >
+            <span className="group-hover:scale-110 transition-transform">📤</span>
+            Upload Embedding
+          </button>
+        )}
       </nav>
 
       {/* User Profile */}

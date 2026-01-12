@@ -113,7 +113,7 @@ const ChatWidget: React.FC = () => {
     {
       id: 'welcome',
       role: 'assistant',
-      content: 'Welcome to Wastewater Management Authority! I am Quality Brain AI. How can I assist you with your water quality inquiries today?',
+      content: 'ยินดีต้อนรับสู่การประปาส่วนภูมิภาค! ฉันคือ Quality Brain AI ฉันสามารถช่วยเหลือคุณเกี่ยวกับการสอบถามคุณภาพน้ำได้อย่างไรบ้างคะ?',
       timestamp: new Date(),
     }
   ]);

@@ -4,6 +4,9 @@ import { SendIcon, XIcon, BotIcon } from './Icons';
 import { sendMessageToDeviceChat } from '../services/deviceChatService';
 import { Message } from '../types';
 
+// Cache to store chat history per device (persists until page refresh)
+const deviceChatHistoryCache: Record<string, Message[]> = {};
+
 // Custom Markdown components for beautiful rendering
 const MarkdownContent: React.FC<{ content: string; isUser: boolean }> = ({ content, isUser }) => {
   const processedContent = content
@@ -104,25 +107,65 @@ interface ChatModalProps {
 }
 
 const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, selectedDevice }) => {
-  const getWelcomeMessage = () => {
-    if (selectedDevice) {
-      return `สวัสดีครับ! ผมคือ **${selectedDevice.name.toUpperCase()} AI** ผู้ช่วยอัจฉริยะประจำ${selectedDevice.thai_name} ตำแหน่ง ${selectedDevice.location_name}\n\nผมพร้อมให้ข้อมูล วิเคราะห์สถานะ และช่วยแก้ไขปัญหาต่างๆ ของอุปกรณ์นี้ครับ มีอะไรให้ช่วยเหลือไหมครับ?`;
+  // Track the current device name for cache key
+  const currentDeviceKey = selectedDevice?.name || 'general';
+  const previousDeviceKeyRef = useRef<string | null>(null);
+  
+  const getWelcomeMessage = (device?: typeof selectedDevice) => {
+    if (device) {
+      return `สวัสดีครับ! ผมคือ **${device.name.toUpperCase()} AI** ผู้ช่วยอัจฉริยะประจำ${device.thai_name} ตำแหน่ง ${device.location_name}\n\nผมพร้อมให้ข้อมูล วิเคราะห์สถานะ และช่วยแก้ไขปัญหาต่างๆ ของอุปกรณ์นี้ครับ มีอะไรให้ช่วยเหลือไหมครับ?`;
     }
     return 'สวัสดีครับ! ผมคือ Quality Brain AI ผู้ช่วยอัจฉริยะสำหรับระบบจัดการน้ำเสีย มีอะไรให้ช่วยเหลือครับ?';
   };
 
-  const [messages, setMessages] = useState<Message[]>([
+  const createWelcomeMessages = (device?: typeof selectedDevice): Message[] => [
     {
       id: 'welcome',
       role: 'assistant',
-      content: getWelcomeMessage(),
+      content: getWelcomeMessage(device),
       timestamp: new Date(),
     }
-  ]);
+  ];
+
+  const [messages, setMessages] = useState<Message[]>(() => {
+    // Check if there's cached messages for this device
+    if (deviceChatHistoryCache[currentDeviceKey]) {
+      return deviceChatHistoryCache[currentDeviceKey];
+    }
+    return createWelcomeMessages(selectedDevice);
+  });
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Handle device change - this must run before the save effect
+  useEffect(() => {
+    // If this is the first mount, just set the ref
+    if (previousDeviceKeyRef.current === null) {
+      previousDeviceKeyRef.current = currentDeviceKey;
+      return;
+    }
+    
+    // If device changed
+    if (currentDeviceKey !== previousDeviceKeyRef.current) {
+      // Load cached messages for new device or create welcome message
+      const cachedMessages = deviceChatHistoryCache[currentDeviceKey];
+      if (cachedMessages) {
+        setMessages(cachedMessages);
+      } else {
+        setMessages(createWelcomeMessages(selectedDevice));
+      }
+      previousDeviceKeyRef.current = currentDeviceKey;
+    }
+  }, [currentDeviceKey, selectedDevice]);
+
+  // Save messages to cache whenever they change (but only for current device)
+  useEffect(() => {
+    if (messages.length > 0 && previousDeviceKeyRef.current === currentDeviceKey) {
+      deviceChatHistoryCache[currentDeviceKey] = messages;
+    }
+  }, [messages, currentDeviceKey]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -133,20 +176,6 @@ const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, selectedDevice }
       scrollToBottom();
     }
   }, [messages, isOpen]);
-
-  // Reset messages when device changes or modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setMessages([
-        {
-          id: 'welcome',
-          role: 'assistant',
-          content: getWelcomeMessage(),
-          timestamp: new Date(),
-        }
-      ]);
-    }
-  }, [isOpen, selectedDevice]);
 
   useEffect(() => {
     if (isOpen) {
